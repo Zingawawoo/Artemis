@@ -52,6 +52,17 @@
         <span class="objective-hud__distance-label">RANGE</span>
         <span id="objectiveDistance" class="objective-hud__distance-value">--</span>
       </div>
+      <div id="fuelGauge" class="fuel-gauge">
+        <div class="fuel-gauge__head">
+          <span class="fuel-gauge__label">REACTION MASS</span>
+          <span id="fuelGaugeValue" class="fuel-gauge__value">100%</span>
+        </div>
+        <div class="fuel-gauge__bar">
+          <span id="fuelGaugeFill" class="fuel-gauge__fill"></span>
+          <span class="fuel-gauge__ticks" aria-hidden="true"></span>
+        </div>
+        <span id="fuelGaugeCritical" class="fuel-gauge__critical">FUEL CRITICAL</span>
+      </div>
       <div id="objectiveArrow" class="objective-arrow" aria-hidden="true">
         <svg viewBox="0 0 32 32" width="32" height="32">
           <polygon points="16,3 28,26 16,20 4,26" fill="currentColor" stroke="#000" stroke-width="1" stroke-opacity="0.2"/>
@@ -105,6 +116,15 @@
         <li><kbd>S</kbd> reverse</li>
         <li><kbd>SPACE</kbd> continue logs</li>
       </ul>
+      <p class="title-screen__note">REACTION MASS IS FINITE — STRAFING AND REVERSE BURN TWICE AS FAST. FLY STRAIGHT.</p>
+    </div>
+  </section>
+
+  <section id="fuelFailOverlay" class="fuel-fail" aria-hidden="true">
+    <div class="fuel-fail__frame">
+      <p class="fuel-fail__eyebrow">REACTION MASS DEPLETED</p>
+      <h2 class="fuel-fail__title">DRIFT</h2>
+      <p class="fuel-fail__sub">Recovery protocol engaged. Re-initiating chapter.</p>
     </div>
   </section>
 

@@ -13,8 +13,10 @@ import {
 import { getLogSequence } from "../ui/log-display.js";
 import { fadeAmbienceTo, playAscension } from "../audio/audio-manager.js";
 import { showEnding } from "../ui/ending.js";
+import { FuelSystem } from "../systems/fuel.js";
 
 const ARRIVAL_THRESHOLD_KM = 420;
+const STRANDED_SPEED_KPS = 8;
 
 export class ChapterRunner {
   constructor(scene) {
@@ -23,6 +25,10 @@ export class ChapterRunner {
     this.introCompleted = false;
     this.arrivalProcessed = false;
     this.pendingChapter = null;
+    this.fuel = new FuelSystem();
+    this.fuelFailureActive = false;
+    this.firedMidLogs = new Set();
+    this.midLogActive = false;
   }
 
   beginChapter(chapter) {
@@ -32,6 +38,8 @@ export class ChapterRunner {
     this.arrivalProcessed = false;
     this.firedMidLogs = new Set();
     this.midLogActive = false;
+    this.fuelFailureActive = false;
+    this.fuel.configure(chapter.fuelBudget || 150);
 
     // On chapter 1, reset pilot position so fresh playthroughs start from origin
     // regardless of any stale persistence from prior sessions.
@@ -120,6 +128,9 @@ export class ChapterRunner {
       fadeAmbienceTo(0.15);
     }
 
+    // Narrative refuel: buoy sync, wreck scavenge, colony resupply, etc.
+    this.fuel.refuel();
+
     this.logSequence.play(chapter.arrivalLogs, () => {
       if (isFinal) {
         this.triggerEnding();
@@ -132,6 +143,39 @@ export class ChapterRunner {
         }
       }
     });
+  }
+
+  checkFuelFailure(distanceKm) {
+    if (this.fuelFailureActive) return false;
+    if (STORY_STATE.phase !== "travel") return false;
+    if (!this.fuel.depleted) return false;
+    if (distanceKm <= ARRIVAL_THRESHOLD_KM) return false;
+    if (this.scene.currentSpeed > STRANDED_SPEED_KPS) return false;
+    this.triggerFuelFailure();
+    return true;
+  }
+
+  triggerFuelFailure() {
+    this.fuelFailureActive = true;
+    this.fuel.markFailed();
+    setPhase("stranded");
+    lockInput();
+    const chapter = STORY_STATE.chapter;
+    if (this.scene && this.scene.beginStrandedState) {
+      this.scene.beginStrandedState();
+    }
+    if (this.scene && this.scene.hud && this.scene.hud.showFuelFailure) {
+      this.scene.hud.showFuelFailure();
+    }
+    window.setTimeout(() => {
+      if (this.scene && this.scene.hud && this.scene.hud.hideFuelFailure) {
+        this.scene.hud.hideFuelFailure();
+      }
+      if (this.scene && this.scene.endStrandedState) {
+        this.scene.endStrandedState();
+      }
+      this.beginChapter(chapter);
+    }, 3200);
   }
 
   triggerEnding() {
@@ -161,6 +205,10 @@ export class ChapterRunner {
     const distance = Math.hypot(dx, dz);
 
     this.maybeFireMidLog(distance);
+
+    if (this.checkFuelFailure(distance)) {
+      return distance;
+    }
 
     if (distance < ARRIVAL_THRESHOLD_KM && !this.arrivalProcessed) {
       this.handleArrival();

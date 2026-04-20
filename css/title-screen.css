@@ -181,3 +181,15 @@
   color: rgba(220, 236, 252, 0.92);
   letter-spacing: 0;
 }
+
+.title-screen__note {
+  margin-top: 22px;
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+  color: rgba(255, 184, 120, 0.72);
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.5;
+  text-shadow: 0 0 12px rgba(255, 140, 80, 0.18);
+}

@@ -708,11 +708,17 @@ export class SpaceScene extends Phaser.Scene {
 
   update(time, delta) {
     const dt = Math.min(delta / 1000, 0.05);
+    const fuel = this.chapterRunner ? this.chapterRunner.fuel : null;
+    const fuelDepleted = fuel ? fuel.depleted : false;
     const inputLocked = STORY_STATE.input.locked || !GAME_FLOW.started || this.endingCinematic.active;
     const rawInputX = runtimeState.flightInput ? runtimeState.flightInput.x : 0;
     const rawInputZ = runtimeState.flightInput ? runtimeState.flightInput.z : 0;
-    const thrustX = inputLocked ? 0 : rawInputX;
-    const thrustZ = inputLocked ? 0 : rawInputZ;
+    // No fuel → no thrust. Momentum carries the ship; players can still coast.
+    const thrustX = inputLocked || fuelDepleted ? 0 : rawInputX;
+    const thrustZ = inputLocked || fuelDepleted ? 0 : rawInputZ;
+    if (fuel && STORY_STATE.phase === "travel" && !inputLocked) {
+      fuel.tick(dt, thrustX, thrustZ);
+    }
 
     this.targetYaw = Phaser.Math.Clamp(thrustX, -1, 1);
     this.targetPitch = 0;
@@ -745,7 +751,11 @@ export class SpaceScene extends Phaser.Scene {
     this.targetVelX = desiredVelX * BOOST_SPEED;
     this.targetVelZ = desiredVelZ * BOOST_SPEED;
 
-    const velocityResponse = Math.min(1, dt * 4.4);
+    // Space has no drag. While fuel is out we preserve momentum so players
+    // can still coast to nearby objectives.
+    const velocityResponse = fuelDepleted
+      ? Math.min(1, dt * 0.18)
+      : Math.min(1, dt * 4.4);
     this.currentVelX += (this.targetVelX - this.currentVelX) * velocityResponse;
     this.currentVelZ += (this.targetVelZ - this.currentVelZ) * velocityResponse;
 
@@ -845,6 +855,7 @@ export class SpaceScene extends Phaser.Scene {
     const speedKps = this.currentSpeed;
     const arrived = STORY_STATE.phase === "arrival" || STORY_STATE.phase === "ending";
 
+    const fuel = this.chapterRunner.fuel;
     this.hud.show();
     this.hud.update({
       distanceKm,
@@ -854,7 +865,9 @@ export class SpaceScene extends Phaser.Scene {
       screenWidth: this.gameWidth,
       screenHeight: this.gameHeight,
       onScreen: projection.onScreen,
-      arrived
+      arrived,
+      fuelPercent: fuel ? fuel.percent : 1,
+      fuelDepleted: fuel ? fuel.depleted : false
     });
   }
 
@@ -884,6 +897,20 @@ export class SpaceScene extends Phaser.Scene {
 
   beginArrivalEffect() {
     this.arrivalFlashAmount = 1;
+  }
+
+  beginStrandedState() {
+    // Freeze the ship instantly — fuel ran out, the drift ended here.
+    this.currentVelX = 0;
+    this.currentVelZ = 0;
+    this.targetVelX = 0;
+    this.targetVelZ = 0;
+    this.currentSpeed = 0;
+    this.boostAmount = 0;
+  }
+
+  endStrandedState() {
+    // No state to clean up — beginChapter will reset positions and fuel.
   }
 
   updateArrivalFlash(dt) {

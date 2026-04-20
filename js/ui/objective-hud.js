@@ -27,6 +27,25 @@ export class ObjectiveHud {
     this.overlayNum = document.getElementById("chapterOverlayNumber");
     this.overlayTitle = document.getElementById("chapterOverlayTitle");
     this.overlaySub = document.getElementById("chapterOverlaySub");
+    this.fuelGauge = document.getElementById("fuelGauge");
+    this.fuelFill = document.getElementById("fuelGaugeFill");
+    this.fuelValue = document.getElementById("fuelGaugeValue");
+    this.fuelCritical = document.getElementById("fuelGaugeCritical");
+    this.fuelFailOverlay = document.getElementById("fuelFailOverlay");
+  }
+
+  showFuelFailure() {
+    if (this.fuelFailOverlay) {
+      this.fuelFailOverlay.classList.add("is-visible");
+      this.fuelFailOverlay.setAttribute("aria-hidden", "false");
+    }
+  }
+
+  hideFuelFailure() {
+    if (this.fuelFailOverlay) {
+      this.fuelFailOverlay.classList.remove("is-visible");
+      this.fuelFailOverlay.setAttribute("aria-hidden", "true");
+    }
   }
 
   show() {
@@ -70,7 +89,7 @@ export class ObjectiveHud {
     }, durationMs);
   }
 
-  update({ distanceKm, speedKps, screenOffsetX, screenOffsetY, screenWidth, screenHeight, onScreen, arrived }) {
+  update({ distanceKm, speedKps, screenOffsetX, screenOffsetY, screenWidth, screenHeight, onScreen, arrived, fuelPercent, fuelDepleted }) {
     if (!STORY_STATE.chapter) return;
 
     if (this.distanceText) this.distanceText.textContent = fmtKm(distanceKm);
@@ -79,6 +98,21 @@ export class ObjectiveHud {
     if (this.root) {
       this.root.classList.toggle("is-arrived", !!arrived);
       this.root.classList.toggle("is-close", !arrived && distanceKm < 2800);
+    }
+
+    const pct = Number.isFinite(fuelPercent) ? Math.max(0, Math.min(1, fuelPercent)) : 1;
+    if (this.fuelFill) {
+      this.fuelFill.style.setProperty("--fuel-pct", pct.toFixed(4));
+    }
+    if (this.fuelValue) {
+      this.fuelValue.textContent = `${Math.round(pct * 100)}%`;
+    }
+    if (this.fuelGauge) {
+      this.fuelGauge.classList.toggle("is-critical", pct < 0.2 && !fuelDepleted);
+      this.fuelGauge.classList.toggle("is-depleted", !!fuelDepleted);
+    }
+    if (this.fuelCritical) {
+      this.fuelCritical.classList.toggle("is-visible", pct < 0.2);
     }
 
     if (this.arrow) {

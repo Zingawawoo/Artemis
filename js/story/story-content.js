@@ -20,6 +20,7 @@ export const CHAPTERS = [
       color: 0x7ec8ff,
       label: "A-7"
     },
+    fuelBudget: 150,
     preLogs: [
       { speaker: "SYSTEM", text: "Cryostasis cycle terminated. Sleep duration: 43 years, 2 months." },
       { speaker: "ORION", text: "Good morning, Commander Vale. You were under longer than we planned." },
@@ -70,6 +71,7 @@ export const CHAPTERS = [
       color: 0xff9c6b,
       label: "ART-III"
     },
+    fuelBudget: 130,
     preLogs: [
       { speaker: "ORION", text: "Contact. Metallic debris ahead, spread across forty kilometers." },
       { speaker: "ORION", text: "Hull signature matches the ARTEMIS-III. Your sister ship." },
@@ -119,6 +121,7 @@ export const CHAPTERS = [
       color: 0xd39bff,
       label: "PULSE"
     },
+    fuelBudget: 140,
     preLogs: [
       { speaker: "ORION", text: "The pulse is stronger here. Layered, repeating." },
       { speaker: "ORION", text: "I'm running decryption now. Stand by." },
@@ -170,6 +173,7 @@ export const CHAPTERS = [
       color: 0x7fffc5,
       label: "ORBIT"
     },
+    fuelBudget: 170,
     preLogs: [
       { speaker: "ORION", text: "Kepler-442 primary in view. The star is older than our sun." },
       { speaker: "ORION", text: "Optical scanners locking onto the planet surface..." },
@@ -220,6 +224,7 @@ export const CHAPTERS = [
       color: 0xffe38a,
       label: "HOME"
     },
+    fuelBudget: 100,
     preLogs: [
       { speaker: "VALE", text: "Orion. Mark." },
       { speaker: "ORION", text: "Initiating descent vector. Godspeed, Commander." },
