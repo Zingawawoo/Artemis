@@ -1,0 +1,167 @@
+.log-panel {
+  position: absolute;
+  left: 50%;
+  bottom: 42px;
+  transform: translateX(-50%) translateY(24px);
+  width: min(720px, 86vw);
+  pointer-events: auto;
+  z-index: 14;
+  opacity: 0;
+  transition: opacity 350ms ease, transform 350ms ease;
+}
+
+.log-panel.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.log-panel__frame {
+  position: relative;
+  padding: 16px 22px 14px;
+  background: linear-gradient(180deg, rgba(6, 10, 16, 0.88), rgba(4, 8, 12, 0.96));
+  border: 1px solid color-mix(in oklab, var(--chapter-accent) 46%, rgba(160, 200, 224, 0.25));
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+    0 0 36px color-mix(in oklab, var(--chapter-accent) 22%, transparent),
+    0 14px 40px rgba(0, 0, 0, 0.6);
+  font-family: "Menlo", "Consolas", "Segoe UI", monospace;
+  color: #e3edf7;
+  cursor: pointer;
+}
+
+.log-panel__speaker-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.log-panel__speaker {
+  font-size: 0.72rem;
+  letter-spacing: 0.36em;
+  color: var(--chapter-accent);
+  text-shadow: 0 0 12px color-mix(in oklab, var(--chapter-accent) 40%, transparent);
+  padding: 3px 10px;
+  border: 1px solid color-mix(in oklab, var(--chapter-accent) 60%, transparent);
+  border-radius: 3px;
+}
+
+.log-panel__speaker[data-speaker="system"] {
+  color: #cad4de;
+  border-color: rgba(180, 200, 220, 0.42);
+  text-shadow: none;
+}
+
+.log-panel__speaker[data-speaker="vale"] {
+  color: #ffe6a6;
+  border-color: rgba(255, 220, 140, 0.52);
+  text-shadow: 0 0 10px rgba(255, 220, 140, 0.3);
+}
+
+.log-panel__speaker[data-speaker="earth"] {
+  color: #ffb0b0;
+  border-color: rgba(255, 160, 160, 0.52);
+  text-shadow: 0 0 10px rgba(255, 160, 160, 0.3);
+}
+
+.log-panel__speaker[data-speaker="capt. rhee"] {
+  color: #ff9c6b;
+  border-color: rgba(255, 160, 110, 0.52);
+  text-shadow: 0 0 10px rgba(255, 160, 110, 0.3);
+}
+
+.log-panel__divider {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--chapter-accent) 55%, transparent), rgba(160, 200, 224, 0));
+}
+
+.log-panel__text {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  min-height: 2.5em;
+  color: #eaf3fb;
+  letter-spacing: 0.02em;
+}
+
+.log-panel__text::after {
+  content: "_";
+  display: inline-block;
+  margin-left: 4px;
+  color: var(--chapter-accent);
+  animation: log-caret 0.8s ease-in-out infinite;
+}
+
+@keyframes log-caret {
+  0%, 100% { opacity: 0.1; }
+  50% { opacity: 1; }
+}
+
+.log-panel__hint {
+  position: absolute;
+  right: 14px;
+  bottom: 6px;
+  font-size: 0.6rem;
+  letter-spacing: 0.28em;
+  color: rgba(180, 210, 232, 0.55);
+}
+
+/* Chapter overlay (big title reveal at the start of each chapter) */
+.chapter-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  z-index: 16;
+  opacity: 0;
+  color: #eaf3fb;
+  background: radial-gradient(80% 62% at 50% 50%, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0) 74%);
+  transition: opacity 700ms ease;
+}
+
+.chapter-overlay.is-visible {
+  opacity: 1;
+}
+
+.chapter-overlay.is-exit {
+  opacity: 0;
+}
+
+.chapter-overlay__num {
+  font-size: 0.75rem;
+  letter-spacing: 0.62em;
+  color: color-mix(in oklab, var(--chapter-accent) 90%, white);
+  margin-bottom: 14px;
+  text-shadow: 0 0 18px color-mix(in oklab, var(--chapter-accent) 45%, transparent);
+}
+
+.chapter-overlay__title {
+  margin: 0;
+  font-size: clamp(48px, 9vw, 120px);
+  font-weight: 200;
+  letter-spacing: 0.42em;
+  color: #fff;
+  text-shadow: 0 0 48px color-mix(in oklab, var(--chapter-accent) 55%, transparent);
+  transform: translateX(0.21em);
+}
+
+.chapter-overlay__sub {
+  margin: 14px 0 24px;
+  font-size: 0.85rem;
+  letter-spacing: 0.32em;
+  color: rgba(220, 236, 252, 0.76);
+  font-style: italic;
+}
+
+.chapter-overlay__rule {
+  width: 180px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), color-mix(in oklab, var(--chapter-accent) 80%, white), rgba(255, 255, 255, 0));
+  opacity: 0.7;
+}

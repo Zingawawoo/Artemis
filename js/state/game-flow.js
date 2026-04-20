@@ -1,4 +1,4 @@
 export const GAME_FLOW = {
-  started: true,
+  started: false,
   resetting: false
 };

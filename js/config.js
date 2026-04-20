@@ -1,5 +1,7 @@
 export const MIN_SPEED = 0;
-export const BOOST_SPEED = 1500;
+// Max cruise velocity. Balanced so a full-throttle leg takes a few minutes of
+// travel when combined with chapter waypoint distances.
+export const BOOST_SPEED = 260;
 export const VISUAL_SPEED_SCALE = 7.6;
 export const STARFIELD_MOTION_SCALE = 0.55;
 

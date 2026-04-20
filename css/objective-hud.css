@@ -1,0 +1,192 @@
+:root {
+  --chapter-accent: #7ec8ff;
+  --chapter-tint: rgba(32, 60, 92, 0.22);
+  --chapter-hue: 196;
+  --arrival-flash: 0;
+  --ending-light: 0;
+}
+
+.objective-hud {
+  position: absolute;
+  top: 28px;
+  left: 28px;
+  min-width: 280px;
+  max-width: 340px;
+  padding: 14px 18px 12px;
+  background: linear-gradient(180deg, rgba(8, 14, 22, 0.78), rgba(4, 8, 12, 0.88));
+  border: 1px solid color-mix(in oklab, var(--chapter-accent) 40%, transparent);
+  border-radius: 10px;
+  backdrop-filter: blur(6px);
+  color: #cfe0f0;
+  font-family: "Menlo", "Consolas", "Segoe UI", monospace;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  transition: opacity 500ms ease, border-color 500ms ease, box-shadow 500ms ease;
+  pointer-events: none;
+  z-index: 12;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+    0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+.objective-hud.is-visible {
+  opacity: 1;
+}
+
+.objective-hud.is-close {
+  border-color: color-mix(in oklab, var(--chapter-accent) 70%, transparent);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+    0 0 22px color-mix(in oklab, var(--chapter-accent) 34%, transparent),
+    0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+.objective-hud.is-arrived::before {
+  content: "ARRIVED";
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  color: var(--chapter-accent);
+  animation: arrived-flash 1s ease-in-out infinite;
+}
+
+@keyframes arrived-flash {
+  50% { opacity: 0.35; }
+}
+
+.objective-hud__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.objective-hud__chapter {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.objective-hud__chapter-num {
+  font-size: 0.62rem;
+  letter-spacing: 0.36em;
+  color: rgba(180, 210, 232, 0.64);
+}
+
+.objective-hud__chapter-title {
+  font-size: 0.98rem;
+  letter-spacing: 0.28em;
+  color: var(--chapter-accent);
+  font-weight: 500;
+  text-shadow: 0 0 12px color-mix(in oklab, var(--chapter-accent) 45%, transparent);
+}
+
+.objective-hud__stat {
+  text-align: right;
+}
+
+.objective-hud__stat-label {
+  display: block;
+  font-size: 0.58rem;
+  letter-spacing: 0.32em;
+  color: rgba(180, 210, 232, 0.6);
+}
+
+.objective-hud__stat-value {
+  display: block;
+  font-size: 0.9rem;
+  color: #e4f0fb;
+  margin-top: 2px;
+}
+
+.objective-hud__objective {
+  margin: 4px 0 10px;
+  padding: 8px 10px;
+  background: linear-gradient(180deg, rgba(80, 140, 180, 0.08), rgba(40, 80, 120, 0.02));
+  border-left: 2px solid var(--chapter-accent);
+}
+
+.objective-hud__objective-label {
+  display: block;
+  font-size: 0.6rem;
+  letter-spacing: 0.32em;
+  color: rgba(180, 210, 232, 0.62);
+  margin-bottom: 4px;
+}
+
+.objective-hud__objective-text {
+  font-size: 0.88rem;
+  color: #eaf3fb;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+}
+
+.objective-hud__distance {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(160, 198, 222, 0.18);
+}
+
+.objective-hud__distance-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.32em;
+  color: rgba(180, 210, 232, 0.6);
+}
+
+.objective-hud__distance-value {
+  font-size: 1.1rem;
+  color: var(--chapter-accent);
+  font-weight: 600;
+  text-shadow: 0 0 14px color-mix(in oklab, var(--chapter-accent) 50%, transparent);
+}
+
+/* Off-screen/on-screen waypoint arrow follows the projected offset. */
+.objective-arrow {
+  --arrow-x: 50vw;
+  --arrow-y: 50vh;
+  --arrow-rot: 0deg;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  transform: translate(calc(var(--arrow-x) - 50%), calc(var(--arrow-y) - 50%)) rotate(calc(var(--arrow-rot) + 90deg));
+  color: var(--chapter-accent);
+  filter: drop-shadow(0 0 10px color-mix(in oklab, var(--chapter-accent) 55%, transparent));
+  z-index: 11;
+  pointer-events: none;
+  opacity: 0.9;
+  transition: opacity 200ms ease;
+}
+
+.objective-arrow.is-onscreen {
+  opacity: 0;
+}
+
+/* Central aim reticle that frames the waypoint when on-screen */
+.objective-reticle {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 11;
+  opacity: 0.7;
+}
+
+.objective-reticle span {
+  position: absolute;
+  background: rgba(220, 236, 252, 0.6);
+  box-shadow: 0 0 8px rgba(180, 210, 232, 0.5);
+}
+.objective-reticle span:nth-child(1) { top: 0; left: 50%; width: 1px; height: 10px; transform: translateX(-50%); }
+.objective-reticle span:nth-child(2) { bottom: 0; left: 50%; width: 1px; height: 10px; transform: translateX(-50%); }
+.objective-reticle span:nth-child(3) { left: 0; top: 50%; height: 1px; width: 10px; transform: translateY(-50%); }
+.objective-reticle span:nth-child(4) { right: 0; top: 50%; height: 1px; width: 10px; transform: translateY(-50%); }

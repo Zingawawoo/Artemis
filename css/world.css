@@ -21,12 +21,12 @@
 }
 
 .space-parallax {
-  display: none;
+  display: block;
   position: absolute;
   inset: -18%;
   overflow: hidden;
   pointer-events: none;
-  z-index: 0;
+  z-index: 1;
 }
 
 .space-parallax-layer {

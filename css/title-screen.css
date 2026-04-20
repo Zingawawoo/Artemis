@@ -1,0 +1,183 @@
+.title-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(130% 110% at 50% 0%, rgba(40, 70, 110, 0.38), rgba(0, 0, 0, 0) 62%),
+    radial-gradient(160% 120% at 50% 100%, rgba(16, 26, 42, 0.84), rgba(0, 0, 0, 0.98) 72%),
+    #000;
+  transition: opacity 620ms ease, transform 620ms ease;
+  color: #dde8f2;
+  overflow: hidden;
+}
+
+.title-screen.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1.05);
+}
+
+.title-screen__stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.title-screen__stars span {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(220, 235, 255, 0.9);
+  box-shadow:
+    40vw 20vh 0 rgba(220, 235, 255, 0.6),
+    12vw 62vh 0 rgba(200, 220, 244, 0.7),
+    78vw 36vh 0 rgba(180, 210, 240, 0.5),
+    66vw 78vh 0 rgba(220, 236, 252, 0.5),
+    22vw 88vh 0 rgba(220, 236, 252, 0.6),
+    88vw 12vh 0 rgba(200, 220, 244, 0.55);
+  animation: title-twinkle 4.5s ease-in-out infinite;
+}
+
+.title-screen__stars span:nth-child(2) { animation-delay: 1.2s; top: 20%; left: 10%; transform: scale(0.7); }
+.title-screen__stars span:nth-child(3) { animation-delay: 2.4s; top: 68%; left: 82%; transform: scale(1.2); }
+.title-screen__stars span:nth-child(4) { animation-delay: 0.8s; top: 42%; left: 58%; transform: scale(0.9); }
+.title-screen__stars span:nth-child(5) { animation-delay: 3.1s; top: 82%; left: 24%; transform: scale(1.1); }
+.title-screen__stars span:nth-child(6) { animation-delay: 1.8s; top: 12%; left: 76%; transform: scale(0.8); }
+
+@keyframes title-twinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.title-screen__content {
+  position: relative;
+  text-align: center;
+  max-width: 720px;
+  padding: 48px 32px;
+  animation: title-rise 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes title-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.title-screen__eyebrow {
+  margin: 0 0 18px;
+  font-size: 0.8rem;
+  letter-spacing: 0.42em;
+  color: rgba(180, 210, 232, 0.72);
+}
+
+.title-screen__title {
+  margin: 0;
+  font-size: clamp(72px, 12vw, 160px);
+  letter-spacing: 0.3em;
+  font-weight: 200;
+  color: #fff;
+  text-shadow:
+    0 0 28px rgba(120, 192, 240, 0.6),
+    0 0 96px rgba(64, 118, 168, 0.4);
+  line-height: 1;
+  transform: translateX(0.15em); /* balance the wide letterspacing */
+}
+
+.title-screen__subtitle {
+  margin: 10px 0 36px;
+  font-size: 0.9rem;
+  letter-spacing: 0.62em;
+  color: rgba(220, 236, 252, 0.78);
+}
+
+.title-screen__blurb {
+  margin: 0 auto 40px;
+  max-width: 560px;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: rgba(202, 220, 236, 0.86);
+  font-style: italic;
+}
+
+.title-screen__actions {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+
+.title-screen__btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 42px;
+  background: linear-gradient(180deg, rgba(120, 200, 255, 0.18), rgba(56, 110, 160, 0.14));
+  border: 1px solid rgba(150, 210, 246, 0.5);
+  color: #ecf6ff;
+  font-size: 1rem;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 220ms ease, transform 220ms ease, box-shadow 220ms ease;
+  border-radius: 4px;
+  font-family: inherit;
+}
+
+.title-screen__btn span {
+  font-weight: 500;
+}
+
+.title-screen__btn em {
+  font-style: normal;
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  padding: 3px 8px;
+  border: 1px solid rgba(220, 236, 252, 0.4);
+  border-radius: 3px;
+  color: rgba(220, 236, 252, 0.78);
+}
+
+.title-screen__btn:hover,
+.title-screen__btn:focus-visible {
+  background: linear-gradient(180deg, rgba(150, 220, 255, 0.3), rgba(70, 130, 180, 0.22));
+  transform: translateY(-2px);
+  box-shadow: 0 10px 36px rgba(80, 150, 210, 0.32);
+  outline: none;
+}
+
+.title-screen__keys {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  justify-content: center;
+  color: rgba(192, 212, 230, 0.74);
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+}
+
+.title-screen__keys kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  margin-right: 4px;
+  background: rgba(200, 220, 240, 0.08);
+  border: 1px solid rgba(200, 220, 240, 0.32);
+  border-radius: 3px;
+  font-family: "Menlo", "Consolas", monospace;
+  font-size: 0.7rem;
+  color: rgba(220, 236, 252, 0.92);
+  letter-spacing: 0;
+}

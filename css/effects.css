@@ -1,0 +1,103 @@
+/* Deep nebula — hue-shifted tint that changes per chapter. */
+.deep-nebula {
+  position: absolute;
+  inset: -8%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  filter: hue-rotate(calc((var(--chapter-hue, 196) - 196) * 1deg)) saturate(1.05);
+  transition: filter 1.6s ease;
+}
+
+.deep-nebula-layer {
+  position: absolute;
+  inset: -20%;
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  will-change: transform, opacity;
+}
+
+.deep-nebula-layer--a {
+  background:
+    radial-gradient(40% 30% at 22% 28%, rgba(96, 148, 196, 0.36), rgba(0, 0, 0, 0) 70%),
+    radial-gradient(36% 26% at 74% 62%, rgba(86, 120, 170, 0.26), rgba(0, 0, 0, 0) 74%);
+  animation: nebula-drift-a 42s ease-in-out infinite;
+  filter: blur(28px);
+}
+
+.deep-nebula-layer--b {
+  background:
+    radial-gradient(34% 26% at 70% 28%, rgba(140, 110, 180, 0.32), rgba(0, 0, 0, 0) 72%),
+    radial-gradient(30% 22% at 32% 72%, rgba(120, 90, 160, 0.22), rgba(0, 0, 0, 0) 76%);
+  animation: nebula-drift-b 58s ease-in-out infinite;
+  filter: blur(22px);
+  opacity: 0.45;
+}
+
+.deep-nebula-layer--c {
+  background:
+    radial-gradient(46% 32% at 50% 52%, rgba(30, 60, 96, 0.4), rgba(0, 0, 0, 0) 76%),
+    radial-gradient(28% 20% at 14% 44%, rgba(20, 40, 72, 0.4), rgba(0, 0, 0, 0) 78%);
+  animation: nebula-drift-c 72s ease-in-out infinite;
+  filter: blur(36px);
+  opacity: 0.45;
+}
+
+@keyframes nebula-drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, -2%, 0) scale(1.05); }
+}
+@keyframes nebula-drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-2%, 2%, 0) scale(1.08); }
+}
+@keyframes nebula-drift-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(1.5%, 1%, 0) scale(1.04); }
+}
+
+/* Flash pulse fired when a waypoint is reached. Sits above the canvas but
+   under the cockpit/hud so the cockpit glows with it. */
+.arrival-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(60% 50% at 50% 50%, color-mix(in oklab, var(--chapter-accent) 35%, white), rgba(0, 0, 0, 0) 74%);
+  opacity: calc(var(--arrival-flash) * 0.5);
+  mix-blend-mode: screen;
+  transition: opacity 180ms linear;
+}
+
+/* White-light overlay for the final ascension cinematic. Covers cockpit too. */
+.ending-light {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  background: radial-gradient(70% 56% at 50% 50%, rgba(255, 246, 220, 0.96), rgba(255, 255, 255, 0.7) 44%, rgba(255, 255, 255, 0) 84%);
+  opacity: var(--ending-light);
+  transition: opacity 120ms linear;
+  mix-blend-mode: screen;
+}
+
+/* Tint the cockpit ambient wash with the current chapter accent. */
+.windshield-layer::before {
+  background:
+    radial-gradient(
+      128% 84% at 50% -12%,
+      color-mix(in oklab, var(--chapter-accent) 30%, rgba(170, 209, 232, 0.18)) 0%,
+      rgba(76, 113, 137, 0.1) 28%,
+      rgba(0, 0, 0, 0) 60%
+    ),
+    linear-gradient(180deg, rgba(7, 12, 20, 0.36), rgba(7, 12, 20, 0) 42%) !important;
+}
+
+/* Planet backdrop shifts its tint to the chapter hue. */
+.planet-backdrop {
+  filter:
+    saturate(0.82) brightness(0.86) contrast(1.06)
+    drop-shadow(0 0 28px color-mix(in oklab, var(--chapter-accent) 45%, rgba(118, 143, 165, 0.18)))
+    hue-rotate(calc((var(--chapter-hue, 196) - 196) * 0.3deg));
+  transition: filter 1.6s ease;
+}

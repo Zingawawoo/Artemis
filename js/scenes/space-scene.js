@@ -21,6 +21,10 @@ import { GAME_FLOW } from "../state/game-flow.js";
 import { runtimeState } from "../state/runtime.js";
 import { updateViewportScale } from "../ui/viewport.js";
 import { toFinite } from "../utils/number.js";
+import { ObjectiveHud } from "../ui/objective-hud.js";
+import { WaypointRenderer } from "../world/waypoint-renderer.js";
+import { ChapterRunner } from "../story/chapter-runner.js";
+import { STORY_STATE } from "../story/story-state.js";
 
 export class SpaceScene extends Phaser.Scene {
   constructor() {
@@ -90,6 +94,13 @@ export class SpaceScene extends Phaser.Scene {
     this.windowResizeHandler = null;
     this.pointerMoveHandler = null;
     this.pointerLeaveHandler = null;
+
+    this.hud = null;
+    this.waypointRenderer = null;
+    this.chapterRunner = null;
+    this.arrivalFlashAmount = 0;
+    this.endingCinematic = { active: false, t: 0, duration: 5.4 };
+    this.chapterAccentRgb = { r: 126, g: 200, b: 255 };
   }
 
   create() {
@@ -113,6 +124,12 @@ export class SpaceScene extends Phaser.Scene {
     this.updateSpaceBackdropParallax(1 / 60, 0, 0, true);
     this.updateOrbitBreakOverlay(1 / 60, 0, this.planetScreenX, this.planetScreenY, true);
     this.updateCoordinateMap();
+
+    this.hud = new ObjectiveHud();
+    this.waypointRenderer = new WaypointRenderer(this);
+    this.chapterRunner = new ChapterRunner(this);
+    runtimeState.chapterRunner = this.chapterRunner;
+    runtimeState.spaceScene = this;
 
     this.beforeUnloadHandler = () => {
       this.persistViewState(true);
@@ -691,8 +708,11 @@ export class SpaceScene extends Phaser.Scene {
 
   update(time, delta) {
     const dt = Math.min(delta / 1000, 0.05);
-    const thrustX = runtimeState.flightInput ? runtimeState.flightInput.x : 0;
-    const thrustZ = runtimeState.flightInput ? runtimeState.flightInput.z : 0;
+    const inputLocked = STORY_STATE.input.locked || !GAME_FLOW.started || this.endingCinematic.active;
+    const rawInputX = runtimeState.flightInput ? runtimeState.flightInput.x : 0;
+    const rawInputZ = runtimeState.flightInput ? runtimeState.flightInput.z : 0;
+    const thrustX = inputLocked ? 0 : rawInputX;
+    const thrustZ = inputLocked ? 0 : rawInputZ;
 
     this.targetYaw = Phaser.Math.Clamp(thrustX, -1, 1);
     this.targetPitch = 0;
@@ -793,7 +813,112 @@ export class SpaceScene extends Phaser.Scene {
     this.updateOrbitBreakOverlay(dt, time, planetX, planetY, false);
     this.updateCoordinateMap();
     this.drawStars(dt);
+
+    this.updateChapterProgress(dt);
+    this.updateArrivalFlash(dt);
+    this.updateEndingCinematic(dt);
+
     this.persistViewState(false);
+  }
+
+  updateChapterProgress(dt) {
+    if (!this.chapterRunner || !this.waypointRenderer) {
+      return;
+    }
+
+    const projection = this.waypointRenderer.draw(dt);
+    this.chapterRunner.tick();
+
+    if (!this.hud || !projection) {
+      return;
+    }
+
+    const chapter = STORY_STATE.chapter;
+    if (!chapter) {
+      this.hud.hide();
+      return;
+    }
+
+    const dx = STORY_STATE.waypointWorld.x - this.playerPosition.x;
+    const dz = STORY_STATE.waypointWorld.z - this.playerPosition.z;
+    const distanceKm = Math.hypot(dx, dz);
+    const speedKps = this.currentSpeed;
+    const arrived = STORY_STATE.phase === "arrival" || STORY_STATE.phase === "ending";
+
+    this.hud.show();
+    this.hud.update({
+      distanceKm,
+      speedKps,
+      screenOffsetX: projection.screenOffsetX,
+      screenOffsetY: projection.screenOffsetY,
+      screenWidth: this.gameWidth,
+      screenHeight: this.gameHeight,
+      onScreen: projection.onScreen,
+      arrived
+    });
+  }
+
+  applyChapterTheme(chapter) {
+    if (!chapter) return;
+    const accentHex = chapter.accentColor || "#7ec8ff";
+    const rgb = this.parseHexColor(accentHex);
+    this.chapterAccentRgb = rgb;
+    document.documentElement.style.setProperty("--chapter-accent", accentHex);
+    document.documentElement.style.setProperty("--chapter-tint", chapter.ambientTint || "rgba(32,60,92,0.22)");
+    if (typeof chapter.hue === "number") {
+      document.documentElement.style.setProperty("--chapter-hue", `${chapter.hue}`);
+    }
+  }
+
+  parseHexColor(hex) {
+    const clean = String(hex || "").replace("#", "");
+    const full = clean.length === 3
+      ? clean.split("").map((c) => c + c).join("")
+      : clean.padEnd(6, "0").slice(0, 6);
+    return {
+      r: parseInt(full.slice(0, 2), 16) || 0,
+      g: parseInt(full.slice(2, 4), 16) || 0,
+      b: parseInt(full.slice(4, 6), 16) || 0
+    };
+  }
+
+  beginArrivalEffect() {
+    this.arrivalFlashAmount = 1;
+  }
+
+  updateArrivalFlash(dt) {
+    if (this.arrivalFlashAmount <= 0.002) {
+      this.arrivalFlashAmount = 0;
+      document.documentElement.style.setProperty("--arrival-flash", "0");
+      return;
+    }
+    this.arrivalFlashAmount = Math.max(0, this.arrivalFlashAmount - dt * 0.9);
+    document.documentElement.style.setProperty("--arrival-flash", this.arrivalFlashAmount.toFixed(3));
+  }
+
+  beginEndingCinematic() {
+    this.endingCinematic.active = true;
+    this.endingCinematic.t = 0;
+    // Slam the player toward the planet dramatically.
+    this.currentVelX = 0;
+    this.currentVelZ = BOOST_SPEED * 1.1;
+    this.currentSpeed = BOOST_SPEED * 1.1;
+  }
+
+  updateEndingCinematic(dt) {
+    if (!this.endingCinematic.active) return;
+    this.endingCinematic.t += dt;
+    const t = this.endingCinematic.t;
+    const duration = this.endingCinematic.duration;
+    const progress = Math.min(1, t / duration);
+
+    // Accelerate toward planet aggressively.
+    this.playerPosition.z += BOOST_SPEED * (1 + progress * 2.8) * dt;
+
+    // White-light overlay fade.
+    const light = Math.pow(progress, 1.6);
+    document.documentElement.style.setProperty("--ending-light", light.toFixed(3));
+    this.boostAmount = 1;
   }
 
   drawStars(dt) {

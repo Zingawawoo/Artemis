@@ -3,11 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Artemis Dev Space View</title>
+  <title>ARTEMIS — The Last Signal</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main id="game" aria-label="Phaser space scene">
+  <main id="game" aria-label="Artemis space scene">
+    <div class="deep-nebula" aria-hidden="true">
+      <span class="deep-nebula-layer deep-nebula-layer--a"></span>
+      <span class="deep-nebula-layer deep-nebula-layer--b"></span>
+      <span class="deep-nebula-layer deep-nebula-layer--c"></span>
+    </div>
     <div class="space-parallax" aria-hidden="true">
       <span class="space-parallax-layer space-parallax-layer--mid"></span>
       <span class="space-parallax-layer space-parallax-layer--near"></span>
@@ -19,13 +24,98 @@
       <span class="orbital-break-layer orbital-break-layer--streaks"></span>
       <span class="orbital-break-vignette"></span>
     </div>
+    <div class="arrival-flash" aria-hidden="true"></div>
+    <div class="ending-light" aria-hidden="true"></div>
   </main>
 
   <aside class="hud-overlay" aria-label="HUD overlay">
     <section class="windshield-layer" aria-hidden="true">
       <img class="cockpit-window-image" src="assets/ship2.png" alt="" aria-hidden="true">
     </section>
+
+    <section id="objectiveHud" class="objective-hud" aria-live="polite">
+      <div class="objective-hud__top">
+        <div class="objective-hud__chapter">
+          <span id="chapterNumber" class="objective-hud__chapter-num">CH 01</span>
+          <span id="chapterTitle" class="objective-hud__chapter-title">AWAKENING</span>
+        </div>
+        <div class="objective-hud__stat">
+          <span class="objective-hud__stat-label">SPEED</span>
+          <span id="objectiveSpeed" class="objective-hud__stat-value">0 km/s</span>
+        </div>
+      </div>
+      <div class="objective-hud__objective">
+        <span class="objective-hud__objective-label">OBJECTIVE</span>
+        <span id="objectiveText" class="objective-hud__objective-text"></span>
+      </div>
+      <div class="objective-hud__distance">
+        <span class="objective-hud__distance-label">RANGE</span>
+        <span id="objectiveDistance" class="objective-hud__distance-value">--</span>
+      </div>
+      <div id="objectiveArrow" class="objective-arrow" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="32" height="32">
+          <polygon points="16,3 28,26 16,20 4,26" fill="currentColor" stroke="#000" stroke-width="1" stroke-opacity="0.2"/>
+        </svg>
+      </div>
+      <div class="objective-reticle" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </section>
+
+    <section id="logPanel" class="log-panel" aria-hidden="true">
+      <div class="log-panel__frame">
+        <div class="log-panel__speaker-line">
+          <span id="logSpeaker" class="log-panel__speaker">SYSTEM</span>
+          <span class="log-panel__divider"></span>
+        </div>
+        <p id="logText" class="log-panel__text"></p>
+        <span id="logHint" class="log-panel__hint">SPACE / CLICK</span>
+      </div>
+    </section>
+
+    <section id="chapterOverlay" class="chapter-overlay" aria-hidden="true">
+      <span id="chapterOverlayNumber" class="chapter-overlay__num">CHAPTER 1</span>
+      <h2 id="chapterOverlayTitle" class="chapter-overlay__title">AWAKENING</h2>
+      <p id="chapterOverlaySub" class="chapter-overlay__sub"></p>
+      <div class="chapter-overlay__rule"></div>
+    </section>
   </aside>
+
+  <section id="titleScreen" class="title-screen" aria-label="Artemis title screen">
+    <div class="title-screen__stars" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="title-screen__content">
+      <p class="title-screen__eyebrow">A SHORT STORY IN SPACE</p>
+      <h1 class="title-screen__title">ARTEMIS</h1>
+      <p class="title-screen__subtitle">THE LAST SIGNAL</p>
+      <p class="title-screen__blurb">
+        Cryostasis ended forty-three years late. Earth went silent thirty-seven years ago.<br>
+        One beacon still pulses, far beyond the heliopause.
+      </p>
+      <div class="title-screen__actions">
+        <button id="titleStartBtn" class="title-screen__btn title-screen__btn--primary" type="button">
+          <span>AWAKEN</span>
+          <em>ENTER</em>
+        </button>
+      </div>
+      <ul class="title-screen__keys">
+        <li><kbd>W</kbd> thrust</li>
+        <li><kbd>A</kbd> <kbd>D</kbd> strafe</li>
+        <li><kbd>S</kbd> reverse</li>
+        <li><kbd>SPACE</kbd> continue logs</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="endingScreen" class="ending-screen" aria-hidden="true">
+    <div class="ending-screen__content">
+      <p id="endingTagline" class="ending-screen__tagline"></p>
+      <h2 id="endingLineOne" class="ending-screen__line-one"></h2>
+      <p id="endingLineTwo" class="ending-screen__line-two"></p>
+      <ul id="endingCredits" class="ending-screen__credits"></ul>
+    </div>
+  </section>
 
   <button id="debugRestart" class="debug-restart" type="button">Restart</button>
 
