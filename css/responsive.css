@@ -1,0 +1,48 @@
+@media (max-width: 1200px) {
+  .windshield-layer {
+    --cockpit-scale: 1.03;
+    --cockpit-y-offset: 8px;
+    --cockpit-vignette: 0.38;
+  }
+
+  .controls-dock {
+    bottom: 34px;
+    transform: translateX(-50%) translate3d(calc(var(--ship-look-x) * 0.08), calc(var(--ship-look-y) * 0.06), 0) scale(calc(var(--viewport-scale) * 0.86));
+  }
+
+  #snes-gamepad {
+    font-size: 3.2vmin;
+  }
+}
+
+@media (max-width: 900px) {
+  .windshield-layer {
+    --cockpit-scale: 1.08;
+    --cockpit-y-offset: 16px;
+    --cockpit-vignette: 0.42;
+  }
+
+  .controls-dock {
+    bottom: 20px;
+    transform: translateX(-50%) translate3d(calc(var(--ship-look-x) * 0.08), calc(var(--ship-look-y) * 0.06), 0) scale(calc(var(--viewport-scale) * 0.72));
+  }
+
+  #snes-gamepad {
+    font-size: 3.6vmin;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cockpit-window-image {
+    animation: none;
+  }
+
+  .windshield-layer::before {
+    opacity: var(--cockpit-reflection);
+    transform: none;
+  }
+
+  #snes-gamepad {
+    transition: none;
+  }
+}

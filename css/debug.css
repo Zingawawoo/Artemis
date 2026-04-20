@@ -1,0 +1,19 @@
+.debug-restart {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  z-index: 30;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid rgba(128, 147, 164, 0.44);
+  border-radius: 4px;
+  background: rgba(8, 12, 18, 0.78);
+  color: rgba(220, 233, 242, 0.94);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.debug-restart:hover {
+  border-color: rgba(155, 179, 199, 0.58);
+  background: rgba(18, 24, 32, 0.92);
+}

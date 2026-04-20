@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Artemis Dev Space View</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="game" aria-label="Phaser space scene">
+    <div class="space-parallax" aria-hidden="true">
+      <span class="space-parallax-layer space-parallax-layer--mid"></span>
+      <span class="space-parallax-layer space-parallax-layer--near"></span>
+    </div>
+    <img class="planet-backdrop" src="assets/PlanetOne.png" alt="" aria-hidden="true">
+    <div class="orbital-break-overlay" aria-hidden="true">
+      <span class="orbital-break-layer orbital-break-layer--mist"></span>
+      <span class="orbital-break-layer orbital-break-layer--clouds"></span>
+      <span class="orbital-break-layer orbital-break-layer--streaks"></span>
+      <span class="orbital-break-vignette"></span>
+    </div>
+  </main>
+
+  <aside class="hud-overlay" aria-label="HUD overlay">
+    <section class="windshield-layer" aria-hidden="true">
+      <img class="cockpit-window-image" src="assets/ship2.png" alt="" aria-hidden="true">
+    </section>
+  </aside>
+
+  <button id="debugRestart" class="debug-restart" type="button">Restart</button>
+
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
